@@ -5,7 +5,7 @@ from pathlib import Path
 
 def compare_with_baseline(
     current,
-    baseline_path="results/workload_baseline_summary.json",
+    baseline_path="results/workload_baseline_monitored.json",
     tolerance=0.05
 ):
     baseline = json.loads(

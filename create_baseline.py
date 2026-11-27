@@ -9,7 +9,7 @@ from logging_config import configure_logging
 
 def create_baseline():
 
-    path = Path("results/workload_baseline_summary.json")
+    path = Path("results/workload_baseline_monitored.json")
 
     if path.exists():
         raise FileExistsError(
@@ -17,6 +17,12 @@ def create_baseline():
         )
 
     summary = benchmark_workload(runs=5)
+    if summary["gpu_telemetry_status"] != "available":
+
+        raise RuntimeError(
+            "Cannot establish a monitored baseline "
+            "without complete GPU telemetry."
+        )
 
     baseline = {
         "timestamp": datetime.now(timezone.utc).isoformat(),

@@ -2,7 +2,7 @@
 from workload_evaluator import evaluate_workload
 from gpu_telemetry import read_gpu_telemetry
 from gpu_processes import read_gpu_processes
-
+from workload_analysis import analyze_gpu_evidence
 
 def diagnose_workload():
 
@@ -37,6 +37,9 @@ def diagnose_workload():
 
         "snapshot_timing": "after_inference"
     }
+    diagnostics["evidence_analysis"] = analyze_gpu_evidence(
+        benchmark
+    )
 
     for name, diagnostic in {
         "gpu_telemetry": read_gpu_telemetry,

@@ -16,6 +16,7 @@ def test_investigates_regression(monkeypatch):
                     "sample_count": 30,
                     "average_utilization_percent": 92.0,
                     "peak_memory_used_mib": 4208,
+                    "clock_event_reasons_observed": ["0x24"],
                     "maximum_temperature_c": 56
                 }
             },
@@ -44,6 +45,19 @@ def test_investigates_regression(monkeypatch):
     )
 
     result = diagnose_workload()
+
+    analysis = result["diagnostics"]["evidence_analysis"]
+
+    assert analysis["thermal_restriction_observed"] is True
+
+    assert analysis["power_restriction_observed"] is True
+
+    assert analysis["hardware_slowdown_observed"] is False
+
+    assert analysis["clock_events"] == [
+        "software_power_cap",
+        "software_thermal_slowdown"
+    ]
 
     assert calls == ["telemetry", "processes"]
 

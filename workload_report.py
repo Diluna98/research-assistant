@@ -1,3 +1,4 @@
+from gpu_clock_reasons import decode_clock_reasons
 
 def format_diagnosis_report(result):
 
@@ -54,6 +55,70 @@ def format_diagnosis_report(result):
             f"Maximum GPU temperature: "
             f"{gpu_metrics['maximum_temperature_c']} °C"
         ])
+        additional_metrics = [
+            (
+                "Average GPU power",
+                "average_power_w",
+                "W"
+            ),
+            (
+                "Peak GPU power",
+                "peak_power_w",
+                "W"
+            ),
+            (
+                "Average GPU processing clock",
+                "average_sm_clock_mhz",
+                "MHz"
+            ),
+            (
+                "Minimum sampled processing clock",
+                "minimum_sm_clock_mhz",
+                "MHz"
+            ),
+            (
+                "Average GPU memory clock",
+                "average_memory_clock_mhz",
+                "MHz"
+            )
+        ]
+
+        for label, key, unit in additional_metrics:
+
+            value = gpu_metrics.get(key)
+
+            if value is None:
+                displayed_value = "unavailable"
+
+            else:
+                displayed_value = f"{value:.1f} {unit}"
+
+            lines.append(
+                f"{label}: {displayed_value}"
+            )
+
+        clock_masks = gpu_metrics.get(
+            "clock_event_reasons_observed",
+            []
+        )
+
+        if clock_masks:
+
+            lines.append("Clock events observed:")
+
+            for mask in clock_masks:
+
+                reasons = decode_clock_reasons(mask)
+
+                lines.append(
+                    f"  {mask}: {', '.join(reasons)}"
+                )
+
+        else:
+
+            lines.append(
+                "Clock event reasons: unavailable"
+            )
 
     else:
 
@@ -81,15 +146,121 @@ def format_diagnosis_report(result):
         )
 
     elif status == "possible_regression":
-        lines.append(
-            "Possible performance regression detected."
-        )
 
-        diagnostics = result.get("diagnostics")
+        lines.extend([
+            "",
+            "Possible performance regression detected.",
+            "",
+            "GPU evidence assessment:"
+        ])
 
-        if diagnostics is not None:
+        diagnostics = result.get("diagnostics") or {}
+
+        analysis = diagnostics.get("evidence_analysis")
+
+        if analysis is None:
+
             lines.append(
-                f"Diagnostics: {diagnostics}"
+                "GPU evidence analysis unavailable."
             )
+
+        else:
+
+            thermal = analysis["thermal_restriction_observed"]
+            power = analysis["power_restriction_observed"]
+            hardware = analysis["hardware_slowdown_observed"]
+
+            signals = [thermal, power, hardware]
+
+            if any(value is None for value in signals):
+
+                lines.append(
+                    "Insufficient clock event telemetry "
+                    "to assess GPU restrictions."
+                )
+
+            else:
+
+                if thermal:
+
+                    lines.append(
+                        "Observed: GPU thermal clock "
+                        "restriction signal."
+                    )
+
+                if power:
+
+                    lines.append(
+                        "Observed: GPU power management "
+                        "restriction signal."
+                    )
+
+                if hardware:
+
+                    lines.append(
+                        "Observed: GPU hardware slowdown signal."
+                    )
+
+                if not any(signals):
+
+                    lines.append(
+                        "No thermal, power, or hardware slowdown "
+                        "flags were observed in the samples."
+                    )
+
+            events = analysis.get("clock_events", [])
+
+            if any(
+                event.startswith("unknown_bits:")
+                for event in events
+            ):
+
+                lines.append(
+                    "Warning: Some GPU clock event bits "
+                    "were not recognized."
+                )
+
+            lines.append(
+                "These observations do not establish "
+                "the cause of the performance regression."
+            )
+
+            lines.append("")
+            lines.append("Recommended investigations:")
+
+            if any(value is None for value in signals):
+
+                lines.append(
+                    "Restore GPU telemetry and repeat the benchmark "
+                    "before assessing clock restrictions."
+                )
+
+            if thermal:
+
+                lines.append(
+                    "Inspect GPU temperature and clock "
+                    "behavior during repeated inference."
+                )
+
+            if power:
+
+                lines.append(
+                    "Inspect GPU power limits and the "
+                    "active laptop power configuration."
+                )
+
+            if hardware:
+
+                lines.append(
+                    "Investigate hardware slowdown events "
+                    "using detailed GPU telemetry."
+                )
+
+            if not any(value is True for value in signals):
+
+                lines.append(
+                    "Investigate CPU activity, competing "
+                    "workloads, and inference execution timing."
+                )
 
     return "\n".join(lines)

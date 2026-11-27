@@ -119,6 +119,59 @@ def benchmark_workload(runs=5):
             )
         }
 
+        power_values = [
+            sample["power_w"]
+            for sample in gpu_samples
+            if sample.get("power_w") is not None
+        ]
+
+        sm_clock_values = [
+            sample["sm_clock_mhz"]
+            for sample in gpu_samples
+            if sample.get("sm_clock_mhz") is not None
+        ]
+
+        memory_clock_values = [
+            sample["memory_clock_mhz"]
+            for sample in gpu_samples
+            if sample.get("memory_clock_mhz") is not None
+        ]
+
+        clock_reasons = sorted({
+            sample["clock_event_reasons_mask"]
+            for sample in gpu_samples
+            if sample.get("clock_event_reasons_mask") is not None
+        })
+
+        gpu_metrics.update({
+            "average_power_w": (
+                statistics.mean(power_values)
+                if power_values else None
+            ),
+
+            "peak_power_w": (
+                max(power_values)
+                if power_values else None
+            ),
+
+            "average_sm_clock_mhz": (
+                statistics.mean(sm_clock_values)
+                if sm_clock_values else None
+            ),
+
+            "minimum_sm_clock_mhz": (
+                min(sm_clock_values)
+                if sm_clock_values else None
+            ),
+
+            "average_memory_clock_mhz": (
+                statistics.mean(memory_clock_values)
+                if memory_clock_values else None
+            ),
+
+            "clock_event_reasons_observed": clock_reasons
+        })
+
     if not gpu_samples:
 
         telemetry_status = "unavailable"
@@ -166,7 +219,7 @@ if __name__ == "__main__":
 
 
     baseline_path = Path(
-        "results/workload_baseline_summary.json"
+        "results/workload_baseline_monitored.json"
     )
 
     if baseline_path.exists():
