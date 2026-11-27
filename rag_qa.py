@@ -3,9 +3,18 @@ from time import perf_counter
 from ollama_client import chat_or_error
 from logging_config import configure_logging
 from config import load_config
-from research_retrieval import retrieve_evidence
+from index_paper import ensure_paper_index
+from retrieve_semantic import ensure_document_embeddings
 
 def answer_question(question):
+    # Ensure the PDF index is current
+    ensure_paper_index()
+
+    # Ensure embeddings match the indexed document
+    ensure_document_embeddings()
+
+    # Import retrieval after preparing its dependencies
+    from research_retrieval import retrieve_evidence
     application_start = perf_counter()
 
     # Step 1: Retrieve research evidence

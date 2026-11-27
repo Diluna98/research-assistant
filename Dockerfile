@@ -11,12 +11,19 @@ RUN python -m pip install --no-cache-dir -r requirements-runtime.txt
 
 # Copy application source code
 COPY rag_qa.py .
+COPY research_retrieval.py .
 COPY retrieve_hybrid.py .
+
+# Document indexing and semantic embeddings
+COPY index_paper.py .
+COPY retrieve_semantic.py .
+COPY document_fingerprint.py .
+
+# Supporting modules
 COPY equation_utils.py .
 COPY ollama_client.py .
 COPY logging_config.py .
 COPY config.py .
-COPY research_retrieval.py .
 
 # Default application command
 CMD ["python", "rag_qa.py"]

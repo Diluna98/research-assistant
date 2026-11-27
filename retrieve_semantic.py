@@ -1,24 +1,26 @@
-
 import json
 import math
 from pathlib import Path
+from config import load_config
 import requests
 
+from document_fingerprint import file_sha256
+
+
 MODEL = "embeddinggemma:300m"
-URL = "http://localhost:11434/api/embed"
-
-chunks = json.loads(
-    Path("results/paper_chunks.json").read_text(
-        encoding="utf-8"
-    )
-)
-
-cache_path = Path("results/paper_embeddings_retrieval.json")
 
 
 def embed(texts):
+
+    config = load_config()
+
+    url = (
+        config["ollama_url"].rstrip("/")
+        + "/api/embed"
+    )
+
     response = requests.post(
-        URL,
+        url,
         json={
             "model": MODEL,
             "input": texts,
@@ -27,12 +29,16 @@ def embed(texts):
         },
         timeout=300
     )
+
     response.raise_for_status()
+
     return response.json()["embeddings"]
 
 
 def cosine_similarity(a, b):
+
     dot = sum(x * y for x, y in zip(a, b))
+
     norm_a = math.sqrt(sum(x * x for x in a))
     norm_b = math.sqrt(sum(y * y for y in b))
 
@@ -42,23 +48,57 @@ def cosine_similarity(a, b):
     return dot / (norm_a * norm_b)
 
 
-# Generate and cache document embeddings once
-if cache_path.exists():
-    cache = json.loads(cache_path.read_text(encoding="utf-8"))
+def ensure_document_embeddings(
+    chunks_path="results/paper_chunks.json",
+    cache_path="results/paper_embeddings_retrieval.json"
+):
 
-    if cache["model"] != MODEL or len(cache["embeddings"]) != len(chunks):
-        raise ValueError("Embedding cache is outdated. Delete it and rerun.")
+    chunks_path = Path(chunks_path)
+    cache_path = Path(cache_path)
 
-    embeddings = cache["embeddings"]
+    chunks = json.loads(
+        chunks_path.read_text(encoding="utf-8")
+    )
 
-else:
+    chunks_sha256 = file_sha256(chunks_path)
+
+    cache_valid = False
+
+    if cache_path.exists():
+
+        try:
+            cache = json.loads(
+                cache_path.read_text(encoding="utf-8")
+            )
+
+            cache_valid = (
+                isinstance(cache, dict)
+                and cache.get("model") == MODEL
+                and cache.get("chunks_sha256") == chunks_sha256
+                and isinstance(cache.get("embeddings"), list)
+                and len(cache["embeddings"]) == len(chunks)
+            )
+
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            cache_valid = False
+
+    if cache_valid:
+
+        print("Existing embedding cache is valid.")
+
+        return cache["embeddings"]
+
+    print("Generating document embeddings...")
+
     embeddings = []
 
     for start in range(0, len(chunks), 8):
+
         batch = chunks[start:start + 8]
+
         document_inputs = [
-            f"title: none | text: {c['text']}"
-            for c in batch
+            f"title: none | text: {chunk['text']}"
+            for chunk in batch
         ]
 
         vectors = embed(document_inputs)
@@ -67,36 +107,55 @@ else:
 
         print(f"Embedded {len(embeddings)} chunks")
 
+    cache_path.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
     cache_path.write_text(
         json.dumps({
             "model": MODEL,
+            "chunks_sha256": chunks_sha256,
             "embeddings": embeddings
         }),
         encoding="utf-8"
     )
 
+    print("Embedding cache saved.")
 
-question = input("\nAsk about the paper: ")
-
-
-query_input = f"task: search result | query: {question}"
-
-query_vector = embed([query_input])[0]
+    return embeddings
 
 
-scores = [
-    cosine_similarity(query_vector, vector)
-    for vector in embeddings
-]
+if __name__ == "__main__":
 
-ranked = sorted(
-    range(len(chunks)),
-    key=lambda i: scores[i],
-    reverse=True
-)
+    chunks = json.loads(
+        Path("results/paper_chunks.json").read_text(
+            encoding="utf-8"
+        )
+    )
 
-for i in ranked[:5]:
-    print(f"\nChunk {chunks[i]['chunk_id']}")
-    print(f"Page: {chunks[i]['page']}")
-    print(f"Similarity: {scores[i]:.4f}")
-    print(f"Text: {chunks[i]['text'][:500]}")
+    embeddings = ensure_document_embeddings()
+
+    question = input("\nAsk about the paper: ")
+
+    query_input = f"task: search result | query: {question}"
+
+    query_vector = embed([query_input])[0]
+
+    scores = [
+        cosine_similarity(query_vector, vector)
+        for vector in embeddings
+    ]
+
+    ranked = sorted(
+        range(len(chunks)),
+        key=lambda i: scores[i],
+        reverse=True
+    )
+
+    for i in ranked[:5]:
+
+        print(f"\nChunk {chunks[i]['chunk_id']}")
+        print(f"Page: {chunks[i]['page']}")
+        print(f"Similarity: {scores[i]:.4f}")
+        print(f"Text: {chunks[i]['text'][:500]}")
