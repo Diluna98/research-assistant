@@ -9,6 +9,16 @@ def test_investigates_regression(monkeypatch):
     monkeypatch.setattr(
         "workload_diagnostics.evaluate_workload",
         lambda: {
+            "benchmark": {
+                "gpu_telemetry_status": "available",
+                "gpu_telemetry_errors": [],
+                "gpu_metrics": {
+                    "sample_count": 30,
+                    "average_utilization_percent": 92.0,
+                    "peak_memory_used_mib": 4208,
+                    "maximum_temperature_c": 56
+                }
+            },
             "comparison": {
                 "status": "possible_regression"
             }

@@ -26,6 +26,54 @@ def format_diagnosis_report(result):
         f"Status: {status}"
     ]
 
+    telemetry_status = benchmark.get(
+        "gpu_telemetry_status",
+        "unavailable"
+    )
+
+    gpu_metrics = benchmark.get("gpu_metrics")
+
+    lines.extend([
+        "",
+        "GPU telemetry:",
+        f"Status: {telemetry_status}"
+    ])
+
+    if gpu_metrics is not None:
+
+        lines.extend([
+            f"Samples collected: "
+            f"{gpu_metrics['sample_count']}",
+
+            f"Average GPU utilization: "
+            f"{gpu_metrics['average_utilization_percent']:.1f}%",
+
+            f"Peak GPU memory: "
+            f"{gpu_metrics['peak_memory_used_mib']} MiB",
+
+            f"Maximum GPU temperature: "
+            f"{gpu_metrics['maximum_temperature_c']} °C"
+        ])
+
+    else:
+
+        lines.append(
+            "No GPU telemetry measurements available."
+        )
+
+    if telemetry_status == "partial":
+
+        lines.append(
+            "Warning: GPU telemetry is incomplete."
+        )
+
+    elif telemetry_status == "unavailable":
+
+        lines.append(
+            "Warning: GPU performance cannot be assessed "
+            "from telemetry."
+        )
+
     if status == "within_tolerance":
         lines.append(
             "No regression detected under the configured "

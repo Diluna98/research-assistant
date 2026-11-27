@@ -4,6 +4,7 @@ from pathlib import Path
 from workload_runner import run_workload
 from logging_config import configure_logging
 from workload_regression import compare_with_baseline
+from gpu_monitor import GpuMonitor
 
 def benchmark_workload(runs=5):
 
@@ -14,11 +15,70 @@ def benchmark_workload(runs=5):
     run_workload()
 
     results = []
+    gpu_samples = []
+    telemetry_errors = []
 
     for i in range(runs):
 
-        result = run_workload()
+        monitor = GpuMonitor(interval_s=0.5)
+
+        monitor.start()
+
+        try:
+            result = run_workload()
+
+        finally:
+
+            try:
+                samples = monitor.stop()
+
+            except RuntimeError as error:
+
+                samples = []
+
+                reason = str(error.__cause__ or error)
+
+                telemetry_errors.append(reason)
+
+                print(
+                    f"Warning: GPU telemetry unavailable: {reason}"
+                )
+
         results.append(result)
+        gpu_samples.extend(samples)
+
+        print(f"GPU samples collected: {len(samples)}")
+
+        if samples:
+
+            average_utilization = statistics.mean(
+                sample["utilization_percent"]
+                for sample in samples
+            )
+
+            peak_memory = max(
+                sample["memory_used_mib"]
+                for sample in samples
+            )
+
+            maximum_temperature = max(
+                sample["temperature_c"]
+                for sample in samples
+            )
+
+            print(
+                f"Average GPU utilization: "
+                f"{average_utilization:.1f}%"
+            )
+
+            print(
+                f"Peak GPU memory: {peak_memory} MiB"
+            )
+
+            print(
+                f"Maximum GPU temperature: "
+                f"{maximum_temperature}°C"
+            )
 
         print(
             f"Run {i + 1}: "
@@ -36,6 +96,41 @@ def benchmark_workload(runs=5):
         for result in results
     ]
 
+    gpu_metrics = None
+
+    if gpu_samples:
+
+        gpu_metrics = {
+            "sample_count": len(gpu_samples),
+
+            "average_utilization_percent": statistics.mean(
+                sample["utilization_percent"]
+                for sample in gpu_samples
+            ),
+
+            "peak_memory_used_mib": max(
+                sample["memory_used_mib"]
+                for sample in gpu_samples
+            ),
+
+            "maximum_temperature_c": max(
+                sample["temperature_c"]
+                for sample in gpu_samples
+            )
+        }
+
+    if not gpu_samples:
+
+        telemetry_status = "unavailable"
+
+    elif telemetry_errors:
+
+        telemetry_status = "partial"
+
+    else:
+
+        telemetry_status = "available"
+
     return {
         "model": results[0]["model"],
         "runs": runs,
@@ -47,7 +142,10 @@ def benchmark_workload(runs=5):
         "average_latency": statistics.mean(latencies),
         "median_latency": statistics.median(latencies),
         "min_latency": min(latencies),
-        "max_latency": max(latencies)
+        "max_latency": max(latencies),
+        "gpu_telemetry_status": telemetry_status,
+        "gpu_telemetry_errors": telemetry_errors,
+        "gpu_metrics": gpu_metrics
     }
 
 

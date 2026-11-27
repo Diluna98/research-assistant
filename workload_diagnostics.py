@@ -16,7 +16,27 @@ def diagnose_workload():
             "diagnostics": None
         }
 
-    diagnostics = {}
+    benchmark = evaluation["benchmark"]
+
+    diagnostics = {
+        "during_inference": {
+            "telemetry_status": benchmark.get(
+                "gpu_telemetry_status",
+                "unavailable"
+            ),
+
+            "gpu_metrics": benchmark.get(
+                "gpu_metrics"
+            ),
+
+            "telemetry_errors": benchmark.get(
+                "gpu_telemetry_errors",
+                []
+            )
+        },
+
+        "snapshot_timing": "after_inference"
+    }
 
     for name, diagnostic in {
         "gpu_telemetry": read_gpu_telemetry,
