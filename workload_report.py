@@ -158,6 +158,17 @@ def format_diagnosis_report(result):
 
         analysis = diagnostics.get("evidence_analysis")
 
+        plan = diagnostics.get("plan")
+
+        if plan is not None:
+
+            lines.extend([
+                "",
+                "Selected diagnostic action:",
+                f"Tools: {', '.join(plan['tools'])}",
+                f"Reason: {plan['reason']}"
+            ])
+
         if analysis is None:
 
             lines.append(

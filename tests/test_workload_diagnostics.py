@@ -1,6 +1,8 @@
 
-from workload_diagnostics import diagnose_workload
+from unittest import result
 
+from workload_diagnostics import diagnose_workload
+from diagnostic_policy import plan_diagnostics
 
 def test_investigates_regression(monkeypatch):
 
@@ -59,7 +61,13 @@ def test_investigates_regression(monkeypatch):
         "software_thermal_slowdown"
     ]
 
-    assert calls == ["telemetry", "processes"]
+    assert calls == ["telemetry"]
+
+    assert result["diagnostics"]["plan"]["tools"] == [
+    "read_gpu_telemetry"
+]
+
+    assert "gpu_processes" not in result["diagnostics"]
 
     assert (
         result["diagnostics"]
