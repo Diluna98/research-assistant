@@ -1,0 +1,35 @@
+[
+  {
+    "id": "gpu_status",
+    "question": "What is my current GPU utilization and temperature?",
+    "expected_tools": ["read_gpu_telemetry"]
+  },
+  {
+    "id": "gpu_processes",
+    "question": "Which applications are using my GPU?",
+    "expected_tools": ["read_gpu_processes"]
+  },
+  {
+    "id": "research_question",
+    "question": "How does the indexed paper handle previously undetected pedestrians?",
+    "expected_tools": ["search_paper"]
+  },
+  {
+    "id": "inference_benchmark",
+    "question": "Run a Qwen3 inference benchmark.",
+    "expected_tools": ["run_workload"]
+  },
+  {
+    "id": "multiple_tools",
+    "question": "What is my current GPU utilization and which applications are using my GPU?",
+    "expected_tools": [
+      "read_gpu_telemetry",
+      "read_gpu_processes"
+    ]
+  },
+  {
+    "id": "no_tool_needed",
+    "question": "Explain the difference between GPU utilization and GPU memory usage.",
+    "expected_tools": []
+  }
+]

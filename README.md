@@ -388,6 +388,54 @@ measurement and evaluation logic.
 
 ## Experimental Results
 
+### Agent Tool Selection Evaluation
+
+We evaluated Qwen3 4B Instruct on its ability to select
+appropriate tools for user requests.
+
+The evaluation covers research retrieval, GPU telemetry,
+process inspection, inference benchmarking, regression
+diagnostics, multiple tool requests, and questions requiring
+no tool execution.
+
+Tool selection was evaluated using the agent's dry run mode.
+The language model selected tools, but the tools themselves
+were not executed.
+
+A prediction was counted as correct only when the selected
+tool names exactly matched the expected tool names,
+regardless of their order.
+
+| Evaluation | Correct | Accuracy |
+|---|---:|---:|
+| Initial development evaluation | 5/6 | 83.33% |
+| Development evaluation after instruction refinement | 6/6 | 100.00% |
+| Separate evaluation dataset | 12/12 | 100.00% |
+
+The initial evaluation identified a failure to select the
+research retrieval tool for a question about the indexed
+paper.
+
+After refining the system instructions, the agent correctly
+selected the expected tools in all six development cases.
+
+It subsequently achieved 12 correct selections on a separate
+set of questions not used during instruction development.
+
+These results indicate successful tool selection on the
+evaluated questions.
+
+However, the datasets are small. The results do not establish
+general tool selection reliability or measure the factual
+correctness of generated answers.
+
+#### Reproducing the Evaluation
+
+Development dataset:
+
+```powershell
+python evaluations/evaluate_tool_routing.py --cases evaluations/tool_routing_cases.json
+
 ### Hardware
 
 Experiments were performed locally using:

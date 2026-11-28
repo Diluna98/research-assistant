@@ -1,0 +1,65 @@
+[
+  {
+    "id": "paper_detector",
+    "question": "Which detector model did the authors use when evaluating the indexed paper?",
+    "expected_tools": ["search_paper"]
+  },
+  {
+    "id": "paper_equation",
+    "question": "According to the study, what is the purpose of Equation (11)?",
+    "expected_tools": ["search_paper"]
+  },
+  {
+    "id": "paper_budget",
+    "question": "Does the research paper enforce its perception budget at every decision instant?",
+    "expected_tools": ["search_paper"]
+  },
+  {
+    "id": "gpu_temperature_memory",
+    "question": "Show my current GPU temperature and VRAM usage.",
+    "expected_tools": ["read_gpu_telemetry"]
+  },
+  {
+    "id": "gpu_utilization",
+    "question": "What percentage of my GPU is busy right now?",
+    "expected_tools": ["read_gpu_telemetry"]
+  },
+  {
+    "id": "gpu_processes",
+    "question": "List the processes that NVIDIA reports as using my GPU.",
+    "expected_tools": ["read_gpu_processes"]
+  },
+  {
+    "id": "single_workload",
+    "question": "Execute one Qwen3 inference workload and measure its token generation speed.",
+    "expected_tools": ["run_workload"]
+  },
+  {
+    "id": "baseline_evaluation",
+    "question": "Benchmark Qwen3 over five runs and compare its performance with the saved baseline.",
+    "expected_tools": ["evaluate_workload"]
+  },
+  {
+    "id": "regression_diagnosis",
+    "question": "Diagnose a possible Qwen3 slowdown by benchmarking it and investigating GPU conditions if a regression is detected.",
+    "expected_tools": ["diagnose_workload"]
+  },
+  {
+    "id": "combined_gpu_request",
+    "question": "Report my current GPU temperature and identify which processes are using the GPU.",
+    "expected_tools": [
+      "read_gpu_telemetry",
+      "read_gpu_processes"
+    ]
+  },
+  {
+    "id": "conceptual_gpu_question",
+    "question": "Why can GPU memory remain occupied while GPU utilization is zero?",
+    "expected_tools": []
+  },
+  {
+    "id": "conceptual_retrieval_question",
+    "question": "What is the difference between BM25 and semantic retrieval?",
+    "expected_tools": []
+  }
+]
