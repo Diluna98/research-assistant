@@ -433,8 +433,16 @@ correctness of generated answers.
 
 Development dataset:
 
+
 ```powershell
 python evaluations/evaluate_tool_routing.py --cases evaluations/tool_routing_cases.json
+```
+
+Separate evaluation dataset:
+
+```powershell
+python evaluations/evaluate_tool_routing.py --cases evaluations/tool_routing_holdout.json
+```
 
 ### Hardware
 
