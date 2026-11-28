@@ -338,3 +338,49 @@ def test_agent_executes_two_tools(monkeypatch, capsys):
 
     assert "GPU is at 75%" in output
     assert "Ollama is using the GPU" in output
+
+def test_dry_run_does_not_execute_tools(monkeypatch):
+
+    model_calls = 0
+
+    def fake_chat(payload):
+        nonlocal model_calls
+        model_calls += 1
+
+        return {
+            "message": {
+                "content": "",
+                "tool_calls": [
+                    {
+                        "function": {
+                            "name": "run_workload",
+                            "arguments": {}
+                        }
+                    }
+                ]
+            },
+            "done_reason": "stop"
+        }
+
+    def forbidden_tool(function):
+        raise AssertionError(
+            "Dry run must not execute tools"
+        )
+
+    monkeypatch.setattr(
+        "research_assistant.agent.gpu_agent.chat_or_error",
+        fake_chat
+    )
+
+    monkeypatch.setattr(
+        "research_assistant.agent.gpu_agent.execute_tool",
+        forbidden_tool
+    )
+
+    result = run_gpu_agent(
+        "Run a Qwen3 inference benchmark",
+        dry_run=True
+    )
+
+    assert result == ["run_workload"]
+    assert model_calls == 1

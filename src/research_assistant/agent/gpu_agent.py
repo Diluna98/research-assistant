@@ -137,7 +137,7 @@ evaluation_tool = {
 }
 
 
-def run_gpu_agent(question: str):
+def run_gpu_agent(question: str, dry_run: bool = False):
     question = question.strip()
 
     if not question:
@@ -148,9 +148,37 @@ def run_gpu_agent(question: str):
             {
                 "role": "system",
                 "content": (
+    "TOOL ROUTING POLICY: "
+    "An indexed research paper is already available through "
+    "the search_paper tool. "
+    "Interpret questions referring to 'the paper', "
+    "'the indexed paper', 'this study', or the paper's "
+    "methods, equations, experiments, and results as "
+    "requests for information according to the indexed paper. "
+    "For every such question, your FIRST action MUST be "
+    "to call search_paper using the user's full question. "
+    "Do not generate an answer before receiving the tool result. "
+    "Never claim that the paper has not been indexed. "
+    "Never ask the user to upload the paper again. "
+    "After receiving the retrieved passages, answer using "
+    "only the available evidence and cite the sources. "
+    "For example, if the user asks "
+    "'Does the paper consider missed detections?', "
+    "you must call search_paper with that question. "
+    "Do not call search_paper for unrelated questions "
+    "about general GPU concepts or current GPU measurements. "
     "You are a scientific research assistant with access "
     "to an indexed research paper through search_paper. "
     "You do not need the user to upload the paper again. "
+    "When the user asks about the indexed research paper, "
+    "its methods, equations, experiments, results, or conclusions, "
+    "you must call search_paper before answering. "
+    "Never answer questions about the indexed paper using "
+    "general knowledge or information from previous conversations. "
+    "If retrieved evidence is unavailable, explain that the "
+    "answer cannot be verified. "
+    "Do not call search_paper for general conceptual questions "
+    "that are unrelated to the indexed paper. "
     "Answer using only retrieved evidence. "
     "Cite page and chunk numbers. "
     "PDF extraction may corrupt mathematical notation. "
@@ -218,6 +246,12 @@ def run_gpu_agent(question: str):
     )
     assistant_message = response["message"]
     tool_calls = assistant_message.get("tool_calls", [])
+
+    if dry_run:
+        return [
+            call.get("function", {}).get("name")
+            for call in tool_calls
+        ]
 
     if len(tool_calls) == 0:
 
