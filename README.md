@@ -113,7 +113,7 @@ Activate the environment:
 ### 3. Install Dependencies
 
 ```powershell
-python -m pip install -r requirements.txt
+python -m pip install -e .
 ```
 
 The project also includes `requirements-runtime.txt`, which provides
@@ -188,7 +188,7 @@ must specify which document to index.
 Start the assistant:
 
 ```powershell
-python rag_qa.py
+python -m research_assistant.rag.rag_qa
 ```
 
 Example question:
@@ -217,7 +217,7 @@ Generated indexes and embeddings are stored locally in `results/`.
 Start the GPU agent:
 
 ```powershell
-python gpu_agent.py
+python -m research_assistant.agent.gpu_agent
 ```
 
 Example requests:
@@ -249,7 +249,7 @@ actual tool execution.
 Run:
 
 ```powershell
-python workload_benchmark.py
+python -m research_assistant.workloads.workload_benchmark
 ```
 
 The benchmark performs model warmup followed by five measured

@@ -1,7 +1,7 @@
 
 import subprocess
 import pytest
-from gpu_telemetry import read_gpu_telemetry
+from research_assistant.gpu.gpu_telemetry import read_gpu_telemetry
 
 
 def test_gpu_telemetry(monkeypatch):
@@ -24,7 +24,7 @@ def test_gpu_telemetry(monkeypatch):
         )
 
     monkeypatch.setattr(
-        "gpu_telemetry.subprocess.run",
+        "research_assistant.gpu.gpu_telemetry.subprocess.run",
         fake_run
     )
 
@@ -49,7 +49,7 @@ def test_gpu_tool_without_nvidia(monkeypatch):
         )
 
     monkeypatch.setattr(
-        "gpu_telemetry.subprocess.run",
+        "research_assistant.gpu.gpu_telemetry.subprocess.run",
         fake_run
     )
 
@@ -71,7 +71,7 @@ def test_gpu_command_failure(monkeypatch):
         )
 
     monkeypatch.setattr(
-        "gpu_telemetry.subprocess.run",
+        "research_assistant.gpu.gpu_telemetry.subprocess.run",
         fake_run
     )
 
@@ -91,7 +91,7 @@ def test_gpu_command_timeout(monkeypatch):
         )
 
     monkeypatch.setattr(
-        "gpu_telemetry.subprocess.run",
+        "research_assistant.gpu.gpu_telemetry.subprocess.run",
         fake_run
     )
 

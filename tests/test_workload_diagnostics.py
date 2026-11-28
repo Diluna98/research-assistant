@@ -1,15 +1,15 @@
 
 from unittest import result
 
-from workload_diagnostics import diagnose_workload
-from diagnostic_policy import plan_diagnostics
+from research_assistant.workloads.workload_diagnostics import diagnose_workload
+from research_assistant.workloads.diagnostic_policy import plan_diagnostics
 
 def test_investigates_regression(monkeypatch):
 
     calls = []
 
     monkeypatch.setattr(
-        "workload_diagnostics.evaluate_workload",
+        "research_assistant.workloads.workload_diagnostics.evaluate_workload",
         lambda: {
             "benchmark": {
                 "gpu_telemetry_status": "available",
@@ -37,12 +37,12 @@ def test_investigates_regression(monkeypatch):
         return {"count": 2}
 
     monkeypatch.setattr(
-        "workload_diagnostics.read_gpu_telemetry",
+        "research_assistant.workloads.workload_diagnostics.read_gpu_telemetry",
         fake_telemetry
     )
 
     monkeypatch.setattr(
-        "workload_diagnostics.read_gpu_processes",
+        "research_assistant.workloads.workload_diagnostics.read_gpu_processes",
         fake_processes
     )
 
@@ -91,17 +91,17 @@ def test_skips_diagnostics_without_regression(monkeypatch):
         )
 
     monkeypatch.setattr(
-        "workload_diagnostics.evaluate_workload",
+        "research_assistant.workloads.workload_diagnostics.evaluate_workload",
         fake_evaluation
     )
 
     monkeypatch.setattr(
-        "workload_diagnostics.read_gpu_telemetry",
+        "research_assistant.workloads.workload_diagnostics.read_gpu_telemetry",
         forbidden_diagnostic
     )
 
     monkeypatch.setattr(
-        "workload_diagnostics.read_gpu_processes",
+        "research_assistant.workloads.workload_diagnostics.read_gpu_processes",
         forbidden_diagnostic
     )
 

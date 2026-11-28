@@ -1,10 +1,10 @@
 import json
 import math
 from pathlib import Path
-from config import load_config
+from research_assistant.core.config import load_config
 import requests
 
-from document_fingerprint import file_sha256
+from research_assistant.rag.document_fingerprint import file_sha256
 
 
 MODEL = "embeddinggemma:300m"

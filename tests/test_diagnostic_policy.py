@@ -1,6 +1,6 @@
 import pytest
 
-from diagnostic_policy import plan_diagnostics
+from research_assistant.workloads.diagnostic_policy import plan_diagnostics
 
 
 @pytest.mark.parametrize(

@@ -3,8 +3,8 @@ import json
 from pathlib import Path
 from datetime import datetime, timezone
 
-from workload_benchmark import benchmark_workload
-from logging_config import configure_logging
+from research_assistant.workloads.workload_benchmark import benchmark_workload
+from research_assistant.core.logging_config import configure_logging
 
 
 def create_baseline():

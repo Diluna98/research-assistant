@@ -2,7 +2,7 @@
 import json
 import logging
 
-from logging_config import JsonFormatter, configure_logging
+from research_assistant.core.logging_config import JsonFormatter, configure_logging
 
 
 def test_json_formatter():

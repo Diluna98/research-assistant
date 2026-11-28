@@ -2,7 +2,7 @@
 import sys
 from types import SimpleNamespace
 
-import research_retrieval
+from research_assistant.rag import research_retrieval
 
 
 def test_general_question(monkeypatch):
@@ -19,7 +19,7 @@ def test_general_question(monkeypatch):
 
     monkeypatch.setitem(
         sys.modules,
-        "retrieve_hybrid",
+        "research_assistant.rag.retrieve_hybrid",
         SimpleNamespace(hybrid_search=fake_search)
     )
 
@@ -42,7 +42,7 @@ def test_explicit_equation_retrieval(monkeypatch):
 
     monkeypatch.setitem(
         sys.modules,
-        "retrieve_hybrid",
+        "research_assistant.rag.retrieve_hybrid",
         SimpleNamespace(hybrid_search=fake_search)
     )
 

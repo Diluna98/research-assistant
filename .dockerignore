@@ -18,3 +18,6 @@ results/
 
 # Local PDF documents
 papers/
+
+# Python package metadata
+*.egg-info/

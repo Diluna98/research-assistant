@@ -1,6 +1,6 @@
 import pytest
 
-from workload_report import format_diagnosis_report
+from research_assistant.workloads.workload_report import format_diagnosis_report
 
 
 GPU_METRICS = {

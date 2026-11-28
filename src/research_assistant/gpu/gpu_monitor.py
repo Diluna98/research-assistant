@@ -1,7 +1,7 @@
 from threading import Thread, Event
 from time import perf_counter
 
-from gpu_telemetry import read_gpu_telemetry
+from research_assistant.gpu.gpu_telemetry import read_gpu_telemetry
 
 
 class GpuMonitor:

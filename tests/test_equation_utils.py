@@ -1,5 +1,5 @@
 
-from equation_utils import find_equation_numbers, select_equation_chunks
+from research_assistant.rag.equation_utils import find_equation_numbers, select_equation_chunks
 
 
 def test_extracts_two_equations():

@@ -1,7 +1,7 @@
 
 import requests
 import logging
-from config import load_config
+from research_assistant.core.config import load_config
 
 logger = logging.getLogger("research_assistant.ollama")
 

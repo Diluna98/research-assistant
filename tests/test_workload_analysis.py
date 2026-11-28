@@ -1,6 +1,6 @@
 import pytest
 
-from workload_analysis import analyze_gpu_evidence
+from research_assistant.workloads.workload_analysis import analyze_gpu_evidence
 
 
 @pytest.mark.parametrize(

@@ -1,5 +1,5 @@
 
-from retrieve_hybrid import hybrid_search
+from research_assistant.rag.retrieve_hybrid import hybrid_search
 
 tests = [
     {

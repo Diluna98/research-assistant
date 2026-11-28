@@ -1,7 +1,7 @@
 
 from types import SimpleNamespace
 
-from gpu_processes import read_gpu_processes
+from research_assistant.gpu.gpu_processes import read_gpu_processes
 
 
 def test_gpu_process_discovery(monkeypatch):
@@ -15,7 +15,7 @@ def test_gpu_process_discovery(monkeypatch):
         return SimpleNamespace(stdout=fake_output)
 
     monkeypatch.setattr(
-        "gpu_processes.subprocess.run",
+        "research_assistant.gpu.gpu_processes.subprocess.run",
         fake_run
     )
 

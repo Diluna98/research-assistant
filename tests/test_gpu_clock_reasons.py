@@ -1,6 +1,6 @@
 import pytest
 
-from gpu_clock_reasons import decode_clock_reasons
+from research_assistant.gpu.gpu_clock_reasons import decode_clock_reasons
 
 
 @pytest.mark.parametrize(

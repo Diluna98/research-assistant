@@ -1,5 +1,5 @@
 
-from workload_evaluator import evaluate_workload
+from research_assistant.workloads.workload_evaluator import evaluate_workload
 
 
 def test_evaluate_workload(monkeypatch):
@@ -45,17 +45,17 @@ def test_evaluate_workload(monkeypatch):
             })
 
     monkeypatch.setattr(
-        "workload_evaluator.benchmark_workload",
+        "research_assistant.workloads.workload_evaluator.benchmark_workload",
         fake_benchmark
     )
 
     monkeypatch.setattr(
-        "workload_evaluator.compare_with_baseline",
+        "research_assistant.workloads.workload_evaluator.compare_with_baseline",
         fake_comparison
     )
 
     monkeypatch.setattr(
-        "workload_evaluator.configure_logging",
+        "research_assistant.workloads.workload_evaluator.configure_logging",
         lambda: FakeLogger()
     )
 

@@ -1,6 +1,6 @@
 from threading import Event
 import pytest
-from gpu_monitor import GpuMonitor
+from research_assistant.gpu.gpu_monitor import GpuMonitor
 
 
 def test_gpu_monitor_collects_samples(monkeypatch):
@@ -20,7 +20,7 @@ def test_gpu_monitor_collects_samples(monkeypatch):
         }
 
     monkeypatch.setattr(
-        "gpu_monitor.read_gpu_telemetry",
+        "research_assistant.gpu.gpu_monitor.read_gpu_telemetry",
         fake_gpu_telemetry
     )
 
@@ -59,7 +59,7 @@ def test_gpu_monitor_handles_failure(monkeypatch):
         )
 
     monkeypatch.setattr(
-        "gpu_monitor.read_gpu_telemetry",
+        "research_assistant.gpu.gpu_monitor.read_gpu_telemetry",
         fake_gpu_telemetry
     )
 

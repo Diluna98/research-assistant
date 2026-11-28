@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 
 def load_config():
     load_dotenv(
-        dotenv_path=Path(__file__).with_name(".env"),
+        dotenv_path=Path.cwd() / ".env",
         override=False
     )
 
