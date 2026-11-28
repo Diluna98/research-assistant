@@ -1,6 +1,6 @@
-import workload_diagnostics
+from research_assistant.workloads import workload_diagnostics
 
-from workload_report import format_diagnosis_report
+from research_assistant.workloads.workload_report import format_diagnosis_report
 
 
 def test_regression_selects_diagnostic_tool(monkeypatch):

@@ -1,7 +1,7 @@
 
-from workload_benchmark import benchmark_workload
-from workload_regression import compare_with_baseline
-from logging_config import configure_logging
+from research_assistant.workloads.workload_benchmark import benchmark_workload
+from research_assistant.workloads.workload_regression import compare_with_baseline
+from research_assistant.core.logging_config import configure_logging
 
 
 def evaluate_workload():

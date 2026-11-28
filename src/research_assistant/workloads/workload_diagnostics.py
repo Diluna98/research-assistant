@@ -1,9 +1,9 @@
 
-from workload_evaluator import evaluate_workload
-from gpu_telemetry import read_gpu_telemetry
-from gpu_processes import read_gpu_processes
-from workload_analysis import analyze_gpu_evidence
-from diagnostic_policy import plan_diagnostics
+from research_assistant.workloads.workload_evaluator import evaluate_workload
+from research_assistant.gpu.gpu_telemetry import read_gpu_telemetry
+from research_assistant.gpu.gpu_processes import read_gpu_processes
+from research_assistant.workloads.workload_analysis import analyze_gpu_evidence
+from research_assistant.workloads.diagnostic_policy import plan_diagnostics
 
 def diagnose_workload():
 

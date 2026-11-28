@@ -1,10 +1,10 @@
 
 from time import perf_counter
-from ollama_client import chat_or_error
-from logging_config import configure_logging
-from config import load_config
-from index_paper import ensure_paper_index
-from retrieve_semantic import ensure_document_embeddings
+from research_assistant.core.ollama_client import chat_or_error
+from research_assistant.core.logging_config import configure_logging
+from research_assistant.core.config import load_config
+from research_assistant.rag.index_paper import ensure_paper_index
+from research_assistant.rag.retrieve_semantic import ensure_document_embeddings
 
 def answer_question(question):
     # Ensure the PDF index is current
@@ -14,7 +14,7 @@ def answer_question(question):
     ensure_document_embeddings()
 
     # Import retrieval after preparing its dependencies
-    from research_retrieval import retrieve_evidence
+    from research_assistant.rag.research_retrieval import retrieve_evidence
     application_start = perf_counter()
 
     # Step 1: Retrieve research evidence

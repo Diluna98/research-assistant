@@ -1,11 +1,11 @@
 
 import json
-from gpu_telemetry import read_gpu_telemetry
-from gpu_processes import read_gpu_processes
-from research_tools import search_paper
-from workload_runner import run_workload
-from workload_evaluator import evaluate_workload
-from workload_diagnostics import diagnose_workload
+from research_assistant.gpu.gpu_telemetry import read_gpu_telemetry
+from research_assistant.gpu.gpu_processes import read_gpu_processes
+from research_assistant.agent.research_tools import search_paper
+from research_assistant.workloads.workload_runner import run_workload
+from research_assistant.workloads.workload_evaluator import evaluate_workload
+from research_assistant.workloads.workload_diagnostics import diagnose_workload
 
 def execute_tool(function):
 

@@ -1,7 +1,7 @@
 
 import json
 
-from workload_regression import compare_with_baseline
+from research_assistant.workloads.workload_regression import compare_with_baseline
 
 
 def test_detects_performance_regression(tmp_path):

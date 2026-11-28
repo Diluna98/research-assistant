@@ -1,8 +1,10 @@
-
-from ollama_client import post_chat
 import pytest
 import requests
-from ollama_client import post_chat, chat_or_error
+
+from research_assistant.core.ollama_client import (
+    post_chat,
+    chat_or_error
+)
 
 def test_chat_response_without_ollama(monkeypatch):
 
@@ -24,7 +26,7 @@ def test_chat_response_without_ollama(monkeypatch):
         return FakeResponse()
 
     monkeypatch.setattr(
-        "ollama_client.requests.post",
+        "research_assistant.core.ollama_client.requests.post",
         fake_post
     )
 
@@ -55,7 +57,7 @@ def test_chat_handles_http_400(monkeypatch):
         return FakeErrorResponse()
 
     monkeypatch.setattr(
-        "ollama_client.requests.post",
+        "research_assistant.core.ollama_client.requests.post",
         fake_post
     )
 
@@ -84,7 +86,7 @@ def test_error_message_is_displayed(monkeypatch, capsys):
         )
 
     monkeypatch.setattr(
-        "ollama_client.post_chat",
+        "research_assistant.core.ollama_client.post_chat",
         fake_post_chat
     )
 
@@ -105,7 +107,7 @@ def test_connection_failure(monkeypatch, capsys):
         )
 
     monkeypatch.setattr(
-        "ollama_client.post_chat",
+        "research_assistant.core.ollama_client.post_chat",
         fake_post_chat
     )
 
@@ -128,7 +130,7 @@ def test_chat_timeout(monkeypatch, capsys):
         )
 
     monkeypatch.setattr(
-        "ollama_client.post_chat",
+        "research_assistant.core.ollama_client.post_chat",
         fake_post_chat
     )
 
@@ -163,7 +165,7 @@ def test_retries_after_connection_timeout(monkeypatch):
         }
 
     monkeypatch.setattr(
-        "ollama_client.post_chat",
+        "research_assistant.core.ollama_client.post_chat",
         fake_post_chat
     )
 
@@ -191,7 +193,7 @@ def test_stops_after_two_connection_timeouts(monkeypatch, capsys):
         )
 
     monkeypatch.setattr(
-        "ollama_client.post_chat",
+        "research_assistant.core.ollama_client.post_chat",
         fake_post_chat
     )
 
@@ -221,7 +223,7 @@ def test_retry_creates_log(monkeypatch, caplog):
         return {"message": {"content": "Success"}}
 
     monkeypatch.setattr(
-        "ollama_client.post_chat",
+        "research_assistant.core.ollama_client.post_chat",
         fake_post_chat
     )
 
@@ -268,7 +270,7 @@ def test_chat_uses_custom_configuration(monkeypatch):
         return FakeResponse()
 
     monkeypatch.setattr(
-        "ollama_client.requests.post",
+        "research_assistant.core.ollama_client.requests.post",
         fake_post
     )
 

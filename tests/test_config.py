@@ -1,7 +1,6 @@
-
-from config import load_config
 import pytest
-import config
+import research_assistant.core.config as config
+from research_assistant.core.config import load_config
 
 
 @pytest.fixture(autouse=True)

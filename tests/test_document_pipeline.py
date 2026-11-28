@@ -1,10 +1,9 @@
 from pathlib import Path
 
-import index_paper
-import retrieve_semantic
+from research_assistant.rag import index_paper, retrieve_semantic
 
-from index_paper import ensure_paper_index
-from retrieve_semantic import ensure_document_embeddings
+from research_assistant.rag.index_paper import ensure_paper_index
+from research_assistant.rag.retrieve_semantic import ensure_document_embeddings
 
 
 def test_document_change_rebuilds_embeddings(

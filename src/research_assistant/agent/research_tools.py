@@ -1,5 +1,5 @@
 
-from research_retrieval import retrieve_evidence
+from research_assistant.rag.research_retrieval import retrieve_evidence
 
 
 def search_paper(question: str, top_k: int = 5):

@@ -1,5 +1,5 @@
 
-from workload_runner import run_workload
+from research_assistant.workloads.workload_runner import run_workload
 
 
 def test_workload_execution(monkeypatch):
@@ -24,12 +24,12 @@ def test_workload_execution(monkeypatch):
         }
 
     monkeypatch.setattr(
-        "workload_runner.load_config",
+        "research_assistant.workloads.workload_runner.load_config",
         fake_config
     )
 
     monkeypatch.setattr(
-        "workload_runner.post_chat",
+        "research_assistant.workloads.workload_runner.post_chat",
         fake_chat
     )
 
@@ -47,12 +47,12 @@ def test_workload_execution(monkeypatch):
 def test_zero_generation_duration(monkeypatch):
 
     monkeypatch.setattr(
-        "workload_runner.load_config",
+        "research_assistant.workloads.workload_runner.load_config",
         lambda: {"model": "qwen3:4b-instruct"}
     )
 
     monkeypatch.setattr(
-        "workload_runner.post_chat",
+        "research_assistant.workloads.workload_runner.post_chat",
         lambda payload: {
             "total_duration": 100_000_000,
             "eval_duration": 0,

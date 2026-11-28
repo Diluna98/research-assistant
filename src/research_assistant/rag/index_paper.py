@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import pymupdf4llm
-from document_fingerprint import file_sha256
+from research_assistant.rag.document_fingerprint import file_sha256
 
 def find_paper(papers_dir="papers"):
 

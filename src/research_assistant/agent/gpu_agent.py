@@ -1,9 +1,9 @@
 
-from config import load_config
-from ollama_client import chat_or_error
+from research_assistant.core.config import load_config
+from research_assistant.core.ollama_client import chat_or_error
 import json
-from gpu_tool_dispatcher import execute_tool
-from workload_report import format_diagnosis_report
+from research_assistant.agent.gpu_tool_dispatcher import execute_tool
+from research_assistant.workloads.workload_report import format_diagnosis_report
 
 
 diagnostic_tool = {

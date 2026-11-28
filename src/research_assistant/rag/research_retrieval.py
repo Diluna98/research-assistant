@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from equation_utils import (
+from research_assistant.rag.equation_utils import (
     find_equation_numbers,
     select_equation_chunks
 )
@@ -24,7 +24,7 @@ def retrieve_evidence(question: str, top_k: int = 5):
     if type(top_k) is not int or not 1 <= top_k <= 10:
         raise ValueError("Invalid top_k")
 
-    from retrieve_hybrid import hybrid_search
+    from research_assistant.rag.retrieve_hybrid import hybrid_search
 
     chunks = hybrid_search(
         question.strip(),

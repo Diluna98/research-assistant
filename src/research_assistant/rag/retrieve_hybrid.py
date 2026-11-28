@@ -3,7 +3,7 @@ import json
 import re
 import math
 import requests
-from config import load_config
+from research_assistant.core.config import load_config
 from pathlib import Path
 from rank_bm25 import BM25Okapi
 

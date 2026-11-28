@@ -1,7 +1,7 @@
 
 from time import perf_counter
-from config import load_config
-from ollama_client import post_chat
+from research_assistant.core.config import load_config
+from research_assistant.core.ollama_client import post_chat
 
 
 def run_workload():

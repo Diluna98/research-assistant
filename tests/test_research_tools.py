@@ -1,5 +1,5 @@
 
-from research_tools import search_paper
+from research_assistant.agent.research_tools import search_paper
 
 
 def test_search_paper_uses_shared_retrieval(monkeypatch):
@@ -18,7 +18,7 @@ def test_search_paper_uses_shared_retrieval(monkeypatch):
         ]
 
     monkeypatch.setattr(
-        "research_tools.retrieve_evidence",
+        "research_assistant.agent.research_tools.retrieve_evidence",
         fake_retrieve
     )
 

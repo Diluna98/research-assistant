@@ -1,10 +1,10 @@
 
 import statistics
 from pathlib import Path
-from workload_runner import run_workload
-from logging_config import configure_logging
-from workload_regression import compare_with_baseline
-from gpu_monitor import GpuMonitor
+from research_assistant.workloads.workload_runner import run_workload
+from research_assistant.core.logging_config import configure_logging
+from research_assistant.workloads.workload_regression import compare_with_baseline
+from research_assistant.gpu.gpu_monitor import GpuMonitor
 
 def benchmark_workload(runs=5):
 

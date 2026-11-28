@@ -1,4 +1,4 @@
-import workload_benchmark
+from research_assistant.workloads import workload_benchmark
 
 
 def test_benchmark_continues_when_gpu_monitor_fails(monkeypatch):

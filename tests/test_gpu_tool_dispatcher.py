@@ -2,7 +2,7 @@
 import json
 import pytest
 
-from gpu_tool_dispatcher import execute_tool
+from research_assistant.agent.gpu_tool_dispatcher import execute_tool
 
 
 def test_executes_approved_tool(monkeypatch):
@@ -13,7 +13,7 @@ def test_executes_approved_tool(monkeypatch):
         }
 
     monkeypatch.setattr(
-        "gpu_tool_dispatcher.read_gpu_telemetry",
+        "research_assistant.agent.gpu_tool_dispatcher.read_gpu_telemetry",
         fake_telemetry
     )
 
@@ -52,7 +52,7 @@ def test_executes_gpu_process_tool(monkeypatch):
         }
 
     monkeypatch.setattr(
-        "gpu_tool_dispatcher.read_gpu_processes",
+        "research_assistant.agent.gpu_tool_dispatcher.read_gpu_processes",
         fake_processes
     )
 
@@ -85,7 +85,7 @@ def test_executes_paper_search(monkeypatch):
         }
 
     monkeypatch.setattr(
-        "gpu_tool_dispatcher.search_paper",
+        "research_assistant.agent.gpu_tool_dispatcher.search_paper",
         fake_search
     )
 
@@ -119,7 +119,7 @@ def test_executes_workload(monkeypatch):
         }
 
     monkeypatch.setattr(
-        "gpu_tool_dispatcher.run_workload",
+        "research_assistant.agent.gpu_tool_dispatcher.run_workload",
         fake_workload
     )
 
@@ -171,7 +171,7 @@ def test_executes_workload_evaluation(monkeypatch):
         }
 
     monkeypatch.setattr(
-        "gpu_tool_dispatcher.evaluate_workload",
+        "research_assistant.agent.gpu_tool_dispatcher.evaluate_workload",
         fake_evaluation
     )
 
@@ -223,7 +223,7 @@ def test_executes_workload_diagnostics(monkeypatch):
         }
 
     monkeypatch.setattr(
-        "gpu_tool_dispatcher.diagnose_workload",
+        "research_assistant.agent.gpu_tool_dispatcher.diagnose_workload",
         fake_diagnosis
     )
 

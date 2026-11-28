@@ -1,5 +1,5 @@
 
-from gpu_agent import run_gpu_agent
+from research_assistant.agent.gpu_agent import run_gpu_agent
 import json
 
 def test_agent_answers_without_tools(monkeypatch, capsys):
@@ -25,12 +25,12 @@ def test_agent_answers_without_tools(monkeypatch, capsys):
         )
 
     monkeypatch.setattr(
-        "gpu_agent.chat_or_error",
+        "research_assistant.agent.gpu_agent.chat_or_error",
         fake_chat
     )
 
     monkeypatch.setattr(
-        "gpu_agent.execute_tool",
+        "research_assistant.agent.gpu_agent.execute_tool",
         forbidden_tool
     )
 
@@ -99,12 +99,12 @@ def test_agent_executes_requested_tool(monkeypatch, capsys):
         })
 
     monkeypatch.setattr(
-        "gpu_agent.chat_or_error",
+        "research_assistant.agent.gpu_agent.chat_or_error",
         fake_chat
     )
 
     monkeypatch.setattr(
-        "gpu_agent.execute_tool",
+        "research_assistant.agent.gpu_agent.execute_tool",
         fake_execute_tool
     )
 
@@ -144,12 +144,12 @@ def test_agent_rejects_unauthorized_tool(monkeypatch, capsys):
         )
 
     monkeypatch.setattr(
-        "gpu_agent.chat_or_error",
+        "research_assistant.agent.gpu_agent.chat_or_error",
         fake_chat
     )
 
     monkeypatch.setattr(
-        "gpu_tool_dispatcher.read_gpu_telemetry",
+        "research_assistant.agent.gpu_tool_dispatcher.read_gpu_telemetry",
         forbidden_telemetry
     )
 
@@ -220,12 +220,12 @@ def test_agent_uses_gpu_process_tool(monkeypatch, capsys):
         })
 
     monkeypatch.setattr(
-        "gpu_agent.chat_or_error",
+        "research_assistant.agent.gpu_agent.chat_or_error",
         fake_chat
     )
 
     monkeypatch.setattr(
-        "gpu_agent.execute_tool",
+        "research_assistant.agent.gpu_agent.execute_tool",
         fake_execute_tool
     )
 
@@ -314,12 +314,12 @@ def test_agent_executes_two_tools(monkeypatch, capsys):
         raise AssertionError("Unexpected tool")
 
     monkeypatch.setattr(
-        "gpu_agent.chat_or_error",
+        "research_assistant.agent.gpu_agent.chat_or_error",
         fake_chat
     )
 
     monkeypatch.setattr(
-        "gpu_agent.execute_tool",
+        "research_assistant.agent.gpu_agent.execute_tool",
         fake_execute_tool
     )
 

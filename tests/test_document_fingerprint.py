@@ -1,4 +1,4 @@
-from document_fingerprint import file_sha256
+from research_assistant.rag.document_fingerprint import file_sha256
 
 
 def test_same_file_produces_same_fingerprint(tmp_path):
