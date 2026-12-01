@@ -388,6 +388,22 @@ measurement and evaluation logic.
 | `diagnostic_policy.py` | Diagnostic tool selection |
 | `workload_report.py` | Deterministic diagnostic reporting |
 
+### Streamlit interface
+
+The local dashboard organizes the application into three views:
+
+* **AI Assistant:** conversational research retrieval, tool execution,
+  contextual followups, streamed answers, and expandable evidence.
+* **GPU Monitor:** sampled NVIDIA telemetry and GPU process inspection.
+* **Performance Lab:** inference benchmark measurements, baseline comparisons,
+  and power environment diagnostics.
+
+From the project directory, with your environment activated:
+
+```powershell
+python -m streamlit run dashboard.py
+```
+
 ## Experimental Results
 
 ### Agent Tool Selection Evaluation
@@ -522,32 +538,3 @@ tools.
 The diagnostic report distinguishes observed hardware conditions
 from possible explanations.
 
-## Limitations
-
-The current implementation has several limitations:
-
-1. The research assistant automatically selects a PDF only when
-   exactly one PDF is present in the papers directory.
-
-2. PDF extraction and language model interpretation may be
-   imperfect, particularly for mathematical equations, tables,
-   and complex document layouts.
-
-3. Research answers depend on the quality of retrieved evidence.
-   Source references do not independently guarantee factual
-   correctness.
-
-4. GPU telemetry describes sampled hardware conditions. It does
-   not establish that a particular condition caused a measured
-   performance change.
-
-5. Benchmark results depend on the hardware, model configuration,
-   background workloads, and operating conditions.
-
-6. The Docker production image runs the research paper assistant.
-   GPU telemetry and workload diagnostics are validated on the
-   Windows host.
-
-7. The implementation has been evaluated on a single local GPU.
-   Performance results should not be generalized to other
-   hardware without additional measurements.
