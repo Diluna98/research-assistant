@@ -10,6 +10,8 @@ performance evaluation.
 It runs locally using Ollama and was developed and tested on an
 NVIDIA GeForce RTX 4050 Laptop GPU.
 
+https://github.com/user-attachments/assets/e0fe5046-d4fb-4827-b53b-18396410d212
+
 ## Overview
 
 The system provides two main capabilities.
