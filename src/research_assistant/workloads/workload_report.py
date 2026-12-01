@@ -275,3 +275,140 @@ def format_diagnosis_report(result):
                 )
 
     return "\n".join(lines)
+
+
+def format_diagnosis_markdown(result):
+    evaluation = result["evaluation"]
+    benchmark = evaluation["benchmark"]
+    comparison = evaluation["comparison"]
+    diagnostics = result.get("diagnostics") or {}
+
+    status = comparison["status"]
+
+    lines = [
+        "### Inference Performance Diagnosis",
+        "",
+        f"**Model:** `{benchmark['model']}`",
+        "",
+        f"**Status:** {status.replace('_', ' ').title()}",
+        "",
+        "#### Performance Comparison",
+        "",
+        "| Metric | Measurement |",
+        "| :--- | ---: |",
+        f"| Generation speed | {benchmark['average_speed']:.2f} tokens/s |",
+        f"| Speed change | {comparison['speed_change_percent']:+.2f}% |",
+        f"| Average latency | {benchmark['average_latency']:.3f} s |",
+        f"| Latency change | {comparison['latency_change_percent']:+.2f}% |",
+        "",
+    ]
+
+    if status != "possible_regression":
+        lines.append(
+            "**Conclusion:** Performance is within the "
+            "configured regression tolerance."
+        )
+        return "\n".join(lines)
+
+    lines.extend([
+        "#### Hardware Evidence",
+        "",
+    ])
+
+    metrics = benchmark.get("gpu_metrics") or {}
+
+    if metrics:
+        lines.extend([
+            f"**Average GPU utilization:** "
+            f"{metrics['average_utilization_percent']:.1f}%",
+            "",
+            f"**Maximum temperature:** "
+            f"{metrics['maximum_temperature_c']} °C",
+            "",
+            f"**Peak VRAM:** "
+            f"{metrics['peak_memory_used_mib']} MiB",
+            "",
+        ])
+    else:
+        lines.extend([
+            "GPU telemetry was unavailable.",
+            "",
+        ])
+
+    analysis = diagnostics.get("evidence_analysis") or {}
+    events = analysis.get("clock_events", [])
+
+    if events:
+        lines.extend([
+            "**Clock events observed:** "
+            + ", ".join(f"`{event}`" for event in events),
+            "",
+        ])
+    else:
+        lines.extend([
+            "Clock restriction evidence is unavailable.",
+            "",
+        ])
+
+    lines.extend([
+        "#### Additional Investigation",
+        "",
+    ])
+
+    plan = diagnostics.get("plan")
+
+    if plan:
+        lines.extend([
+            f"**Selected tools:** "
+            f"`{', '.join(plan.get('tools', []))}`",
+            "",
+            plan.get("reason", ""),
+            "",
+        ])
+
+    processes = diagnostics.get("gpu_processes")
+
+    if processes:
+        if "error" in processes:
+            lines.extend([
+                f"Process inspection failed: {processes['error']}",
+                "",
+            ])
+        else:
+            count = processes.get("count", 0)
+
+            lines.extend([
+                f"**GPU processes reported:** {count}",
+                "",
+                f"Showing up to 8 of {count} reported processes.",
+                "",
+            ])
+
+            for process in processes.get("processes", [])[:8]:
+                name = process.get("name") or "Unknown"
+                pid = process.get("pid", "Unknown")
+
+                lines.append(f"* `{name}` (PID: {pid})")
+
+            lines.extend([
+                "",
+                "These processes were observed after inference. "
+                "Their presence does not establish that they "
+                "caused the performance regression.",
+                "",
+            ])
+
+    lines.extend([
+        "#### Diagnostic Conclusion",
+        "",
+        "**Confirmed:** The benchmark exceeded the configured "
+        "regression tolerance.",
+        "",
+        "**Cause:** Not yet established.",
+        "",
+        "**Next investigation:** Compare repeated benchmarks "
+        "under controlled power conditions and examine CPU "
+        "activity, competing workloads, and inference timing.",
+    ])
+
+    return "\n".join(lines)

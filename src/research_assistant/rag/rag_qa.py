@@ -187,6 +187,22 @@ Question:
     )
 
 
+    return {
+        "question": question,
+        "answer": data["message"]["content"],
+        "sources": [
+            {
+                "page": chunk["page"],
+                "chunk_id": chunk["chunk_id"],
+                "text": chunk["text"],
+            }
+            for chunk in chunks
+        ],
+        "retrieval_seconds": retrieval_time,
+        "generation_seconds": generation_time,
+    }
+
+
 if __name__ == "__main__":
     logger = configure_logging()
 

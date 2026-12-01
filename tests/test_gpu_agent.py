@@ -103,6 +103,15 @@ def test_agent_executes_requested_tool(monkeypatch, capsys):
         fake_chat
     )
 
+    def fake_stream(payload):
+        response = fake_chat(payload)
+        yield response["message"]["content"]
+
+    monkeypatch.setattr(
+        "research_assistant.agent.gpu_agent.stream_chat",
+        fake_stream
+    )
+
     monkeypatch.setattr(
         "research_assistant.agent.gpu_agent.execute_tool",
         fake_execute_tool
@@ -224,6 +233,16 @@ def test_agent_uses_gpu_process_tool(monkeypatch, capsys):
         fake_chat
     )
 
+
+    def fake_stream(payload):
+        response = fake_chat(payload)
+        yield response["message"]["content"]
+
+    monkeypatch.setattr(
+        "research_assistant.agent.gpu_agent.stream_chat",
+        fake_stream
+    )
+
     monkeypatch.setattr(
         "research_assistant.agent.gpu_agent.execute_tool",
         fake_execute_tool
@@ -316,6 +335,16 @@ def test_agent_executes_two_tools(monkeypatch, capsys):
     monkeypatch.setattr(
         "research_assistant.agent.gpu_agent.chat_or_error",
         fake_chat
+    )
+
+
+    def fake_stream(payload):
+        response = fake_chat(payload)
+        yield response["message"]["content"]
+
+    monkeypatch.setattr(
+        "research_assistant.agent.gpu_agent.stream_chat",
+        fake_stream
     )
 
     monkeypatch.setattr(

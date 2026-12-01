@@ -2,6 +2,7 @@
 import requests
 import logging
 from research_assistant.core.config import load_config
+import json
 
 logger = logging.getLogger("research_assistant.ollama")
 
@@ -69,3 +70,48 @@ def chat_or_error(payload):
 
 
         return None
+
+
+def stream_chat(payload):
+    config = load_config()
+
+    url = config["ollama_url"].rstrip("/") + "/api/chat"
+
+    streaming_payload = {
+        **payload,
+        "stream": True,
+    }
+
+    with requests.post(
+        url,
+        json=streaming_payload,
+        stream=True,
+        timeout=config["timeout"],
+    ) as response:
+
+        response.raise_for_status()
+
+        completed = False
+
+        for line in response.iter_lines():
+            if not line:
+                continue
+
+            data = json.loads(line)
+
+            if "error" in data:
+                raise RuntimeError(data["error"])
+
+            content = data.get("message", {}).get("content", "")
+
+            if content:
+                yield content
+
+            if data.get("done"):
+                completed = True
+                break
+
+        if not completed:
+            raise RuntimeError(
+                "Ollama response stream ended unexpectedly"
+            )

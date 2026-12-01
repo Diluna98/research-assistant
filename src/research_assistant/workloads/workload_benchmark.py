@@ -5,12 +5,21 @@ from research_assistant.workloads.workload_runner import run_workload
 from research_assistant.core.logging_config import configure_logging
 from research_assistant.workloads.workload_regression import compare_with_baseline
 from research_assistant.gpu.gpu_monitor import GpuMonitor
+from research_assistant.gpu.power_environment import read_power_environment
+
+
+def collect_power_environment():
+    try:
+        return read_power_environment()
+    except RuntimeError as error:
+        return {"error": str(error)}
 
 def benchmark_workload(runs=5):
 
     if type(runs) is not int or not 1 <= runs <= 20:
         raise ValueError("runs must be between 1 and 20")
 
+    power_before = collect_power_environment()
     # Warm up the model
     run_workload()
 
@@ -184,9 +193,11 @@ def benchmark_workload(runs=5):
 
         telemetry_status = "available"
 
+    power_after = collect_power_environment()
     return {
         "model": results[0]["model"],
         "runs": runs,
+        "run_results": results,
         "average_speed": statistics.mean(speeds),
         "speed_std": (
             statistics.stdev(speeds)
@@ -198,6 +209,8 @@ def benchmark_workload(runs=5):
         "max_latency": max(latencies),
         "gpu_telemetry_status": telemetry_status,
         "gpu_telemetry_errors": telemetry_errors,
+        "power_environment_before": power_before,
+        "power_environment_after": power_after,
         "gpu_metrics": gpu_metrics
     }
 

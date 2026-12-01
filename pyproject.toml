@@ -15,7 +15,8 @@ dependencies = [
     "python-dotenv==1.2.4",
     "pymupdf==2.1",
     "pymupdf4llm==2.1",
-    "pymupdf_layout==2.1"
+    "pymupdf_layout==2.1",
+    "streamlit==1.67.0"
 ]
 
 [tool.setuptools.packages.find]

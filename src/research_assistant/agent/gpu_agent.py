@@ -1,9 +1,14 @@
 
 from research_assistant.core.config import load_config
-from research_assistant.core.ollama_client import chat_or_error
+from research_assistant.core.ollama_client import (
+    chat_or_error,
+    stream_chat,
+)
 import json
 from research_assistant.agent.gpu_tool_dispatcher import execute_tool
-from research_assistant.workloads.workload_report import format_diagnosis_report
+from research_assistant.workloads.workload_report import (
+    format_diagnosis_markdown,
+)
 
 
 diagnostic_tool = {
@@ -137,11 +142,42 @@ evaluation_tool = {
 }
 
 
-def run_gpu_agent(question: str, dry_run: bool = False):
+def run_gpu_agent(
+    question: str,
+    dry_run: bool = False,
+    history=None,
+    on_token=None,
+):
     question = question.strip()
 
     if not question:
         raise ValueError("Question cannot be empty")
+
+    if history is None:
+        history = []
+
+    if not isinstance(history, list):
+        raise ValueError("History must be a list")
+
+    context_messages = []
+
+    for message in history[-8:]:
+        if not isinstance(message, dict):
+            continue
+
+        role = message.get("role")
+        content = message.get("content")
+
+        if (
+            role in ("user", "assistant")
+            and isinstance(content, str)
+            and content.strip()
+        ):
+            context_messages.append({
+                "role": role,
+                "content": content,
+            })
+
     payload = {
         "model": load_config()["model"],
         "messages": [
@@ -155,8 +191,11 @@ def run_gpu_agent(question: str, dry_run: bool = False):
     "'the indexed paper', 'this study', or the paper's "
     "methods, equations, experiments, and results as "
     "requests for information according to the indexed paper. "
-    "For every such question, your FIRST action MUST be "
-    "to call search_paper using the user's full question. "
+    "For every question about the indexed paper, "
+    "including contextual followup questions, "
+    "your FIRST action MUST be to call search_paper. "
+    "Construct a self-contained retrieval question "
+    "by resolving references using conversation history. "
     "Do not generate an answer before receiving the tool result. "
     "Never claim that the paper has not been indexed. "
     "Never ask the user to upload the paper again. "
@@ -206,10 +245,48 @@ def run_gpu_agent(question: str, dry_run: bool = False):
     "Do not request both tools for the same evaluation. "
     "GPU measurements collected after execution cannot "
     "establish the cause of a regression. "
-    "Clearly distinguish observations from hypotheses. ")
+    "Clearly distinguish observations from hypotheses. "
+    "Use recent conversation history to understand "
+    "references such as 'that model', 'those results', "
+    "and 'the previous measurement'. "
+    "For research followups, construct a complete "
+    "search_paper query using the relevant earlier context. "
+    "Previous GPU readings are historical snapshots. "
+    "If the user requests current measurements, "
+    "call the GPU telemetry tool again. "
+    "PERFORMANCE REGRESSION ROUTING: "
+    "When the user asks whether inference performance "
+    "has regressed, slowed down, or become worse "
+    "compared with the baseline, call evaluate_workload. "
+    "This tool executes the benchmark and compares "
+    "performance against the saved baseline. "
+    "When the user asks WHY a regression occurred "
+    "or explicitly requests investigation, "
+    "call diagnose_workload instead. "
+    "Do not call read_gpu_telemetry alone to determine "
+    "whether a performance regression exists. "
+    "Do not claim that a baseline is missing unless "
+    "the evaluation tool reports it as unavailable. "
+    "These evaluation tools execute real workloads, "
+    "so never invoke them for ordinary GPU status questions. "
+    "CONTEXTUAL TOOL ROUTING EXAMPLE: "
+    "Previous user: What BLEU scores did Transformer base "
+    "achieve in the indexed paper? "
+    "Previous assistant: Transformer base achieved 27.3 "
+    "BLEU for German and 38.1 for French. "
+    "Current user: What about the big model? "
+    "Required action: Call search_paper with the question "
+    "'What BLEU scores did Transformer big achieve "
+    "for German and French translation in the indexed paper?' "
+    "Never answer such a followup directly from "
+    "the previous assistant response. "
+    "Previous responses provide conversational context, "
+    "not independently verified research evidence. "
+)
 
 
             },
+            *context_messages,
             {
                 "role": "user",
                 "content": question
@@ -254,9 +331,17 @@ def run_gpu_agent(question: str, dry_run: bool = False):
         ]
 
     if len(tool_calls) == 0:
+        answer = assistant_message.get("content", "")
 
         print("\nFinal assistant answer:")
-        print(assistant_message.get("content", ""))
+        print(answer)
+
+        return {
+            "question": question,
+            "selected_tools": [],
+            "tool_results": [],
+            "answer": answer,
+        }
 
     else:
         functions = [
@@ -316,6 +401,7 @@ def run_gpu_agent(question: str, dry_run: bool = False):
             print("Rejected tool request: Unsupported tool request")
             return
 
+        tool_results = []
         messages = payload["messages"] + [assistant_message]
 
         for function in functions:
@@ -332,6 +418,11 @@ def run_gpu_agent(question: str, dry_run: bool = False):
             print("GPU tool result:")
             print(tool_result)
 
+            tool_results.append({
+                "name": function["name"],
+                "result": json.loads(tool_result),
+            })
+
             messages.append({
                 "role": "tool",
                 "tool_name": function["name"],
@@ -343,11 +434,17 @@ def run_gpu_agent(question: str, dry_run: bool = False):
             and functions[0]["name"] == "diagnose_workload"):
             result = json.loads(tool_result)
 
+            report = format_diagnosis_markdown(result)
+
             print("\nWorkload diagnostic report:")
-            print(format_diagnosis_report(result))
+            print(report)
 
-            return
-
+            return {
+                "question": question,
+                "selected_tools": names,
+                "tool_results": tool_results,
+                "answer": report,
+            }
 
         final_payload = {
             **payload,
@@ -356,18 +453,30 @@ def run_gpu_agent(question: str, dry_run: bool = False):
 
         final_payload.pop("tools", None)
 
-        final_response = chat_or_error(final_payload)
 
-        if final_response is not None:
+        answer_parts = []
 
-            final_message = final_response["message"]
+        for piece in stream_chat(final_payload):
+            answer_parts.append(piece)
 
-            if final_message.get("tool_calls"):
-                print("Further tool requests are not supported yet.")
-                return
+            if on_token is not None:
+                on_token(piece)
 
-            print("\nFinal assistant answer:")
-            print(final_message.get("content", ""))
+        answer = "".join(answer_parts)
+
+        if not answer.strip():
+            print("Agent returned an empty answer.")
+            return None
+
+        print("\nFinal assistant answer:")
+        print(answer)
+
+        return {
+            "question": question,
+            "selected_tools": names,
+            "tool_results": tool_results,
+            "answer": answer,
+        }
 
 if __name__ == "__main__":
     question = input("Ask the GPU agent: ")
